@@ -160,19 +160,24 @@ def openweather_air_current() -> pd.DataFrame:
                               {"lat": CITY.lat, "lon": CITY.lon, "appid": KEYS.openweather}))
 
 
-def openweather_air_history(start: datetime, end: datetime) -> pd.DataFrame:
-    """Free-tier history endpoint (data from late 2020). Chunked by 30 days."""
+def openweather_air_history(start: datetime, end: datetime, max_failures: int = 2) -> pd.DataFrame:
+    """History endpoint, read newest first in 3-day chunks. Longer or older requests can hang until
+    they time out, so stop after `max_failures` failed chunks in a row and keep what was received."""
     if not KEYS.openweather:
         return _empty()
-    frames, cur = [], start
-    while cur < end:
-        nxt = min(cur + timedelta(days=30), end)
-        frames.append(_ow_air_frame(_get(
-            "https://api.openweathermap.org/data/2.5/air_pollution/history",
-            {"lat": CITY.lat, "lon": CITY.lon, "appid": KEYS.openweather,
-             "start": int(cur.replace(tzinfo=timezone.utc).timestamp()),
-             "end": int(nxt.replace(tzinfo=timezone.utc).timestamp())}, timeout=60)))
-        cur = nxt
+    frames, cur, failures = [], end, 0
+    while cur > start and failures < max_failures:
+        prev = max(cur - timedelta(days=3), start)
+        js = _get("https://api.openweathermap.org/data/2.5/air_pollution/history",
+                  {"lat": CITY.lat, "lon": CITY.lon, "appid": KEYS.openweather,
+                   "start": int(prev.replace(tzinfo=timezone.utc).timestamp()),
+                   "end": int(cur.replace(tzinfo=timezone.utc).timestamp())}, retries=2, timeout=20)
+        failures = failures + 1 if js is None else 0
+        frames.append(_ow_air_frame(js))
+        cur = prev
+        time.sleep(0.5)  # free plan: 60 calls per minute
+    if cur > start:
+        log.warning("OpenWeather air history stopped at %s: older data is not being served", cur)
     frames = [f for f in frames if not f.empty]
     return pd.concat(frames).groupby(level=0).mean() if frames else _empty()
 

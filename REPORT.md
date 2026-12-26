@@ -166,6 +166,8 @@ load_context → forecast_agent → alert_agent ─(daily | new alert | forced)�
 | A failed retrain dispatch still started the 12 h cooldown, and a network error there would have ended the run before its logs were saved | failures are caught and logged as `retrain_dispatch_failed_*`, and the cooldown starts only after a successful request (tested) |
 | `hopsworks` 5.3 was newer than the 5.2 server, and its Delta writer (`hops-deltalake`) has no Windows build | client pinned to `5.2.*`; feature-store writes run on Linux (GitHub Actions), Windows development uses the local store |
 | AQICN's nearest-station lookup for Karachi returned a station in **Delhi**, and the US Consulate station has been offline since March 2025 | use the live University of Karachi station (`A401143`); readings from over 50 km away or over 24 h old are rejected (tested) |
+| The first agent run on GitHub Actions failed when Hopsworks storage returned a read error while saving the weather report | feature-store reads and writes retry storage and network faults with a growing delay; writes upsert on the primary key, so a retry cannot duplicate rows (tested) |
+| OpenWeather's air-pollution history timed out for older dates, adding about 40 minutes to the backfill and returning nothing | history is read newest first in 3-day chunks and stops after two failures; Open-Meteo supplies the full year |
 | The Hopsworks client connected to the default host, but the project lives on the `eu-west` instance | configurable `HOPSWORKS_HOST` in the code and workflows |
 
 ## 8. Agent performance
@@ -193,5 +195,5 @@ From the local run, a single day; refresh after deployment with `scripts/agent_p
 ## 9. Reproducing
 
 See [README.md](README.md): set the secrets, run the *Historical backfill* workflow once, and
-deploy `dashboard/app.py` on Streamlit Community Cloud. Run the tests with `pytest -q` (12 tests,
+deploy `dashboard/app.py` on Streamlit Community Cloud. Run the tests with `pytest -q` (14 tests,
 offline).

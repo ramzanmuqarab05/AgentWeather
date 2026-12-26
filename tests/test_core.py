@@ -196,3 +196,47 @@ def test_aqicn_rejects_far_and_stale_stations(monkeypatch):
     assert S.aqicn_current().empty
     monkeypatch.setattr(S, "_get", feed(near, now - pd.Timedelta(days=30)))         # offline station
     assert S.aqicn_current().empty
+
+
+def test_store_retries_only_transient_faults(monkeypatch):
+    import agentweather.store as S
+    monkeypatch.setattr(S.time, "sleep", lambda s: None)
+    calls = []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise OSError("Generic HdfsObjectStore error")
+        return "saved"
+    assert S.with_retry(flaky, "insert") == "saved" and len(calls) == 3
+
+    def always(exc, seen):
+        seen.append(1)
+        raise exc
+    seen = []
+    with pytest.raises(OSError):                       # a lasting outage still fails loudly
+        S.with_retry(lambda: always(OSError("down"), seen), "insert")
+    assert len(seen) == 4
+    seen = []
+    with pytest.raises(ValueError):                    # real bugs are not retried
+        S.with_retry(lambda: always(ValueError("bad schema"), seen), "insert")
+    assert len(seen) == 1
+
+
+def test_openweather_history_keeps_recent_data_when_old_data_fails(monkeypatch):
+    import agentweather.sources as S
+    end = pd.Timestamp("2026-06-30")
+    calls = []
+
+    def fake(url, params, **k):
+        calls.append(params)
+        if params["start"] < (end - pd.Timedelta(days=6)).timestamp():
+            return None                                      # older than 6 days: service times out
+        return {"list": [{"dt": h, "main": {"aqi": 2}, "components": {"pm2_5": 10.0, "pm10": 40.0}}
+                         for h in range(params["start"], params["end"], 3600)]}
+    monkeypatch.setattr(S, "KEYS", type("K", (), {"openweather": "x"})())
+    monkeypatch.setattr(S, "_get", fake)
+    monkeypatch.setattr(S.time, "sleep", lambda s: None)
+    df = S.openweather_air_history((end - pd.Timedelta(days=365)).to_pydatetime(), end.to_pydatetime())
+    assert len(df) == 6 * 24 and df.index.is_unique
+    assert len(calls) == 4                                   # 2 good chunks, then gives up after 2 failures

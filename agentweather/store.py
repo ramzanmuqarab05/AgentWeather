@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -110,6 +111,24 @@ _HW_RENAME = {"timestamp": "event_ts", "rank": "feature_rank", "sample": "sample
 _HW_BACK = {v: k for k, v in _HW_RENAME.items()}
 
 
+def _is_transient(exc: Exception) -> bool:
+    """Storage/network faults (OSError includes requests' errors) and lost Delta commit races."""
+    return isinstance(exc, OSError) or type(exc).__name__ == "CommitFailedError"
+
+
+def with_retry(fn, what: str, delays=(5, 20, 60)):
+    """Run fn, retrying transient faults. Safe for writes: Hopsworks upserts on the primary key."""
+    for delay in delays:
+        try:
+            return fn()
+        except Exception as exc:
+            if not _is_transient(exc):
+                raise
+            log.warning("%s failed (%s: %s), retrying in %ss", what, type(exc).__name__, str(exc)[:200], delay)
+            time.sleep(delay)
+    return fn()
+
+
 class HopsworksStore:
     backend = "hopsworks"
 
@@ -142,7 +161,8 @@ class HopsworksStore:
             return
         m = lambda c: _HW_RENAME.get(c, c)  # noqa: E731
         fg = self._fg(name, [m(c) for c in primary_key], m(event_time) if event_time else None, description)
-        fg.insert(normalize(df).rename(columns=_HW_RENAME), write_options={"wait_for_job": wait})
+        data = normalize(df).rename(columns=_HW_RENAME)
+        with_retry(lambda: fg.insert(data, write_options={"wait_for_job": wait}), f"insert into {name}")
 
     def read(self, name, start=None, end=None, event_time="timestamp"):
         fg = self._fg(name, create=False)
@@ -150,7 +170,7 @@ class HopsworksStore:
             return pd.DataFrame()
         try:
             if start is None and end is None:
-                df = fg.read(dataframe_type="pandas")
+                df = with_retry(lambda: fg.read(dataframe_type="pandas"), f"read {name}", delays=(3, 10))
             else:
                 ev = fg.get_feature(_HW_RENAME.get(event_time, event_time))
                 q = fg.select_all()
@@ -158,7 +178,7 @@ class HopsworksStore:
                     q = q.filter(ev >= pd.Timestamp(start).to_pydatetime())
                 if end is not None:
                     q = q.filter(ev <= pd.Timestamp(end).to_pydatetime())
-                df = q.read(dataframe_type="pandas")
+                df = with_retry(lambda: q.read(dataframe_type="pandas"), f"read {name}", delays=(3, 10))
         except Exception as exc:  # empty / not yet materialised
             log.warning("read %s failed: %s", name, exc)
             return pd.DataFrame()
