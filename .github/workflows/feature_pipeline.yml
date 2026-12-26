@@ -2,7 +2,7 @@ name: Hourly feature pipeline + agents
 
 on:
   schedule:
-    - cron: "7 * * * *"   # every hour (minute 7 avoids the top-of-hour queue)
+    - cron: "7,37 * * * *"   # hourly job with a second slot, because GitHub delays or drops scheduled runs
   workflow_dispatch:
 
 permissions:

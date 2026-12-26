@@ -111,9 +111,17 @@ _HW_RENAME = {"timestamp": "event_ts", "rank": "feature_rank", "sample": "sample
 _HW_BACK = {v: k for k, v in _HW_RENAME.items()}
 
 
-def _is_transient(exc: Exception) -> bool:
-    """Storage/network faults (OSError includes requests' errors) and lost Delta commit races."""
-    return isinstance(exc, OSError) or type(exc).__name__ == "CommitFailedError"
+_TRANSIENT = {"CommitFailedError", "FlightTimedOutError", "FlightUnavailableError"}
+
+
+def _is_transient(exc: BaseException | None) -> bool:
+    """Storage/network faults (OSError includes requests' errors), query-service timeouts and lost
+    Delta commit races. Hopsworks wraps the original error, so its cause is checked too."""
+    while exc is not None:
+        if isinstance(exc, OSError) or type(exc).__name__ in _TRANSIENT:
+            return True
+        exc = exc.__cause__
+    return False
 
 
 def with_retry(fn, what: str, delays=(5, 20, 60)):
@@ -179,7 +187,10 @@ class HopsworksStore:
                 if end is not None:
                     q = q.filter(ev <= pd.Timestamp(end).to_pydatetime())
                 df = with_retry(lambda: q.read(dataframe_type="pandas"), f"read {name}", delays=(3, 10))
-        except Exception as exc:  # empty / not yet materialised
+        except Exception as exc:
+            if _is_transient(exc):  # an outage must not look like an empty table
+                raise
+            # empty / not yet materialised
             log.warning("read %s failed: %s", name, exc)
             return pd.DataFrame()
         df = df.rename(columns=_HW_BACK)

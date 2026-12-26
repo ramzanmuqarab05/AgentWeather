@@ -34,11 +34,15 @@ TZ = CITY.timezone
 
 
 @st.cache_data(ttl=600, show_spinner="Loading from the feature store…")
-def load(name: str, days: int | None = None, event_time: str = "timestamp") -> pd.DataFrame:
+def _load(name: str, days: int | None, event_time: str) -> pd.DataFrame:
     start = pd.Timestamp.now(tz="UTC").tz_localize(None) - pd.Timedelta(days=days) if days else None
+    return get_store().read(FG[name], start=start, event_time=event_time)
+
+
+def load(name: str, days: int | None = None, event_time: str = "timestamp") -> pd.DataFrame:
     try:
-        return get_store().read(FG[name], start=start, event_time=event_time)
-    except Exception as exc:
+        return _load(name, days, event_time)
+    except Exception as exc:  # not cached, so the next page load tries again
         st.warning(f"Could not read {FG[name]}: {exc}")
         return pd.DataFrame()
 
@@ -61,7 +65,7 @@ failures = load("failures", days=30)
 drift = load("drift", days=30)
 mmetrics = load("model_metrics", event_time="trained_at")
 shap_imp = load("shap", event_time="trained_at")
-shap_s = load("shap_samples", event_time="trained_at")
+shap_s = load("shap_samples", days=7, event_time="trained_at")
 
 st.title(f"🌤️ AgentWeather — {CITY.name}")
 if feats.empty:
@@ -82,7 +86,9 @@ with tab_fc:
     active = alerts[alerts["run_id"] == alerts.loc[alerts["created_at"].idxmax(), "run_id"]] if not alerts.empty else pd.DataFrame()
     if not active.empty and not runs.empty and alerts["created_at"].max() < runs["run_time"].max():
         active = pd.DataFrame()  # latest agent run raised no alerts
-    for _, a in active.sort_values("level", key=lambda s: -s.map(LEVELS)).iterrows():
+    if not active.empty:
+        active = active.sort_values("level", key=lambda s: -s.map(LEVELS))
+    for _, a in active.iterrows():
         st.markdown(f"<div style='padding:.6rem 1rem;border-left:6px solid {LEVEL_COLORS[a['level']]};"
                     f"background:rgba(127,127,127,.08);margin-bottom:.4rem'><b>{a['level'].upper()} · {a['hazard']}</b> — "
                     f"{a['general_public']}</div>", unsafe_allow_html=True)
@@ -218,7 +224,7 @@ with tab_models:
         imp = shap_imp[(shap_imp["run_id"] == run) & (shap_imp["target"] == tgt)].sort_values("mean_abs_shap")
         st.plotly_chart(px.bar(imp.tail(15), x="mean_abs_shap", y="feature", orientation="h",
                                title=f"Global importance — mean |SHAP| for {tgt}"), width="stretch")
-        ss = shap_s[(shap_s["run_id"] == run) & (shap_s["target"] == tgt)].copy()
+        ss = shap_s if shap_s.empty else shap_s[(shap_s["run_id"] == run) & (shap_s["target"] == tgt)].copy()
         if not ss.empty:
             ss["norm_value"] = ss.groupby("feature")["feature_value"].transform(
                 lambda v: (v - v.min()) / (v.max() - v.min() + 1e-9))

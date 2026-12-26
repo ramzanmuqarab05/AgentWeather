@@ -240,3 +240,19 @@ def test_openweather_history_keeps_recent_data_when_old_data_fails(monkeypatch):
     df = S.openweather_air_history((end - pd.Timedelta(days=365)).to_pydatetime(), end.to_pydatetime())
     assert len(df) == 6 * 24 and df.index.is_unique
     assert len(calls) == 4                                   # 2 good chunks, then gives up after 2 failures
+
+
+def test_hopsworks_read_does_not_hide_an_outage(monkeypatch):
+    import agentweather.store as S
+    monkeypatch.setattr(S.time, "sleep", lambda s: None)
+    FlightTimedOutError = type("FlightTimedOutError", (Exception,), {})
+
+    def store_failing_with(cause):
+        def read(**k):
+            raise RuntimeError("Could not read data using Hopsworks Query Service.") from cause
+        st = S.HopsworksStore.__new__(S.HopsworksStore)
+        st._fgs = {"t": type("FG", (), {"read": staticmethod(read)})()}
+        return st
+    with pytest.raises(RuntimeError):
+        store_failing_with(FlightTimedOutError("Deadline Exceeded")).read("t")
+    assert store_failing_with(ValueError("no data yet")).read("t").empty

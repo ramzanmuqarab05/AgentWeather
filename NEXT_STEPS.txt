@@ -1,92 +1,18 @@
 AgentWeather - what is done and what is left
-=============================================
+============================================
 
-WHAT IS DONE
-------------
-The code for the whole project is written and was tested on 400 days of real
-Karachi weather data (Open-Meteo):
+DONE
+- Code is on GitHub and the automated tests pass.
+- One year of Karachi data and the trained models are saved in Hopsworks.
+- The hourly pipeline, daily training and all four agents have run in the cloud.
+- README.md and REPORT.md are written with live results.
 
-  - Feature pipeline: fetch, combine sources, fill gaps, build features, 24h targets
-    (hourly mode + historical backfill mode)
-  - Training pipeline: naive baseline, SARIMAX, Ridge, Random Forest, LSTM;
-    RMSE / MAE / R2; keeps the old model unless the new one is better; SHAP
-  - LangGraph agents: Forecast, Alert, Weather Report, Drift (with LLM fallbacks
-    and logging of every call)
-  - Streamlit dashboard (dashboard/app.py)
-  - GitHub Actions workflows (.github/workflows/)
-  - EDA script + figures (reports/eda/), report (REPORT.md)
-  - 14 automated tests: run "pytest -q" (they pass offline, no keys needed)
-
-Read README.md for the full layout and REPORT.md for results and design choices.
-
-
-WHAT IS LEFT TO DO
-------------------
-1. Get free API keys
-   - Hopsworks:    https://eu-west.cloud.hopsworks.ai (project agentweather_khi_64108 exists; create an API key)
-   - OpenWeather:  https://openweathermap.org/api
-   - AQICN:        https://aqicn.org/data-platform/token/
-   - Groq:         https://console.groq.com
-   (Open-Meteo needs no key.)
-
-2. Put the project on GitHub
-   - Create a new repository and push this folder to it.
-   - Settings > Secrets and variables > Actions > add these SECRETS:
-       HOPSWORKS_API_KEY, HOPSWORKS_PROJECT, OPENWEATHER_API_KEY,
-       AQICN_TOKEN, GROQ_API_KEY
-       (optional) TEAM_WEBHOOK_URL  - Slack/Discord webhook for drift notices
-   - Optional VARIABLES to change the city (default is Karachi):
-       CITY_NAME, CITY_LAT, CITY_LON, CITY_TZ, AQICN_STATION
-   - Optional VARIABLE HOPSWORKS_HOST (default eu-west.cloud.hopsworks.ai)
-
-3. Run the backfill once
-   - GitHub > Actions > "Historical backfill" > Run workflow (365 days).
-   - This fills the feature store, trains the first models and runs the agents.
-   - After that, the hourly pipeline and daily training run on their own.
-
-4. Deploy the dashboard
-   - https://share.streamlit.io > New app > pick the repo,
-     main file: dashboard/app.py
-   - Under "Secrets" add (TOML format):
-       HOPSWORKS_API_KEY = "..."
-       HOPSWORKS_PROJECT = "..."
-       HOPSWORKS_HOST = "eu-west.cloud.hopsworks.ai"
-   - Put the public dashboard URL at the top of README.md.
-
-5. Things NOT tested yet (no keys were available during development)
-   - Hopsworks: reading/writing feature groups and the model registry.
-     All code was tested with a local file-based store that behaves the same,
-     but watch the first backfill run in GitHub Actions for errors.
-   - Groq LLM calls: only the fallback templates were exercised for real.
-     Check the "Agent activity" tab after the first runs.
-   - OpenWeather and AQICN: the clients are written but were never called.
-
-6. Finish the report after the system has run for a few days
-   - python scripts/agent_performance.py > reports/agent_performance.md
-   - python scripts/eda.py
-   - Update the numbers in REPORT.md section 8 (alert precision/recall,
-     drift events, LLM failures) - right now they come from a one-day local run.
-
-7. Submit the GitHub repository URL (with the dashboard URL in the README).
-
-
-RUNNING IT LOCALLY (optional)
------------------------------
-Use Python 3.11. Without HOPSWORKS_API_KEY everything is stored locally in
-data/local_store, so you can try it with no accounts at all.
-
-  python3.11 -m venv .venv
-  source .venv/bin/activate          (Windows: .venv\Scripts\activate)
-  pip install -r requirements.txt
-  cp .env.example .env               (then fill in any keys you have)
-
-  python -m agentweather.feature_pipeline --mode backfill --days 365
-  python -m agentweather.training_pipeline --reason manual
-  python -m agentweather.feature_pipeline --mode hourly
-  python -m agentweather.run_agents --force-report
-  streamlit run dashboard/app.py
-  pytest -q
-
-The training step takes about 3-4 minutes on a laptop.
-Intel Mac only: recent PyTorch has no wheels, so first run
-  pip install torch==2.2.2 "numpy<2" "pyarrow<19"
+LEFT
+1. Publish the dashboard on https://share.streamlit.io
+   (main file: dashboard/app.py, Python 3.11).
+2. Put the dashboard link at the top of README.md.
+3. After a few days, update the numbers in REPORT.md section 8. The commands are:
+     python scripts/agent_performance.py > reports/agent_performance.md
+     python scripts/eda.py
+4. Read README.md and REPORT.md, then submit the GitHub link.
+   Deadline: 11 January 2027, 11:59 PM.
