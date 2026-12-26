@@ -14,7 +14,8 @@ a server of its own. Scheduled jobs collect the data and train the models, and f
 forecasts into alerts and reports. A dashboard shows the results.
 
 The results in this report come from the live system on its first day. It had one year of data in
-Hopsworks, two training runs and two completed agent runs. More detail is in
+Hopsworks, three training runs and three completed agent runs. The dashboard is at
+[agentweather-khi.streamlit.app](https://agentweather-khi.streamlit.app). More detail is in
 [agent_performance.md](reports/agent_performance.md) and the [data summary](reports/eda/summary.md).
 
 ## 2. Data
@@ -98,22 +99,22 @@ score in each row is in bold.
 
 | Metric | Naive | Ridge | Random Forest | LSTM | SARIMAX | Model in use |
 |---|---|---|---|---|---|---|
-| AQI | 27.10 | 26.82 | 26.41 | **24.76** | 29.37 | LSTM |
-| Temperature (°C) | **1.352** | 1.378 | 1.383 | 1.359 | 2.333 | Naive |
-| Rain (mm) | 0.054 | **0.041** | 0.052 | 0.050 | 0.044 | Ridge |
-| Chance of rain | 0.131 | **0.102** | 0.107 | 0.110 | 0.168 | Ridge |
-| Humidity (%) | 17.12 | 17.36 | 16.38 | **16.29** | 21.17 | LSTM |
-| UV index | **0.173** | 0.227 | 0.208 | 0.214 | 0.587 | Naive |
-| Wind speed (m/s) | 0.836 | **0.767** | 0.869 | 0.855 | 1.035 | Ridge |
-| Wind direction (°) | 53.26 | **52.88** | 57.91 | 56.28 | 87.11 | Ridge |
+| AQI | 27.09 | 26.79 | 26.45 | **25.07** | 29.23 | LSTM |
+| Temperature (°C) | 1.356 | 1.392 | 1.365 | **1.354** | 2.353 | LSTM |
+| Rain (mm) | 0.054 | **0.041** | 0.051 | 0.051 | 0.044 | Ridge |
+| Chance of rain | 0.131 | **0.102** | 0.107 | 0.110 | 0.169 | Ridge |
+| Humidity (%) | 17.11 | 17.32 | 16.46 | **16.14** | 21.21 | LSTM |
+| UV index | **0.173** | 0.226 | 0.206 | 0.205 | 0.586 | Naive |
+| Wind speed (m/s) | 0.833 | **0.763** | 0.857 | 0.845 | 1.029 | Ridge |
+| Wind direction (°) | 53.21 | **52.94** | 57.67 | 56.98 | 86.93 | Ridge |
 
 What I learned:
 
 - No single model is best for everything, so each metric uses its own model.
 - The best model reduced the error compared with the naive baseline by 24% for rain amount, 22% for
-  chance of rain, 9% for AQI, 8% for wind speed and 5% for humidity.
-- **For temperature and UV, the simple naive model was the best.** These values change very little from
-  one day to the next, so the bigger models did not help. The system keeps the simple model there.
+  chance of rain, 8% for wind speed, 7% for AQI and 6% for humidity.
+- **For UV, the simple naive model was the best, and for temperature it was almost as good as the LSTM.**
+  These values change very little from one day to the next, so the bigger models did not help much.
 - Rain is still difficult. The error is smaller than the baseline, but the R² score is below zero, so
   the exact hour of rain cannot be trusted.
 - SARIMAX was the weakest model for most metrics.
@@ -121,8 +122,9 @@ What I learned:
 ### Choosing which model to use
 
 After each training run, the new models are tested against the current ones on the same data. A new model
-replaces the current one only if its error is lower. On the first day, the second training run improved
-four of the nine predicted values, so version 2 was saved. The other five kept their old models.
+replaces the current one only if its error is lower. This happened on the first day: the second and third
+training runs each improved four of the nine predicted values, so versions 2 and 3 were saved. The other
+five kept their old models.
 
 ### Explaining the models
 
@@ -168,15 +170,16 @@ run. It waits at least 12 hours before asking for another one.
 
 These are first-day results, so the numbers are still small.
 
-- **Forecast Agent:** 2 completed runs with 240 forecasts each and no errors.
-- **Alert Agent:** 1 alert, for AQI that is unhealthy for sensitive groups. Precision could not be
-  measured yet, because the alert period had not ended. Recall was 0 out of 1. One day is too little to
-  judge it.
-- **Weather Report Agent:** 2 reports, both written by the AI.
-- **Drift Agent:** 16 checks and no drift found. Model drift had not been checked yet, because it needs at
-  least 12 forecasts that can be compared with real values.
-- **AI calls:** 1 call in the log, which succeeded in 0.6 seconds. The first agent run also used the AI,
-  but it stopped before its log was saved (see section 9).
+- **Forecast Agent:** 3 completed runs with 240 forecasts each and no errors.
+- **Alert Agent:** 2 alerts, one for AQI that is unhealthy for sensitive groups and one for very dry air.
+  Precision could not be measured yet, because the alert periods had not ended. Recall was 0 out of 1.
+  One day is too little to judge it.
+- **Weather Report Agent:** 3 reports, all written by the AI.
+- **Drift Agent:** 33 checks and 1 drift event. The live temperature error was 2.79 °C, about twice the
+  1.35 °C measured in training. The agent started a retraining by itself, and this gave a new temperature
+  model in version 3. The check used only 13 hours of data, so it may partly be chance.
+- **AI calls:** 3 calls in the log, all successful, with a typical time of 0.6 seconds. The first agent run
+  also used the AI, but it stopped before its log was saved (see section 9).
 
 The dashboard updates these results as the system keeps running.
 
@@ -207,8 +210,9 @@ The dashboard updates these results as the system keeps running.
 ## 11. Conclusion
 
 AgentWeather collects data, trains and compares models, makes 24-hour forecasts and explains them with AI
-agents, all automatically. The biggest lesson was that a more complex model is not always better: for
-temperature and UV, the simplest method was the best.
+agents, all automatically. It also found a problem with its own temperature forecasts and retrained itself.
+The biggest lesson was that a more complex model is not always better: for UV, the simplest method was
+the best.
 
 ## 12. Testing
 

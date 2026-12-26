@@ -9,10 +9,8 @@ DONE
 - README.md and REPORT.md are written with live results.
 
 LEFT
-1. Check that the dashboard shows data. If it says "Could not find project",
-   the HOPSWORKS_API_KEY in the Streamlit app's Secrets is wrong.
-2. Read README.md and REPORT.md.
-3. Submit the GitHub link: https://github.com/ramzanmuqarab05/AgentWeather
+1. Read README.md and REPORT.md.
+2. Submit the GitHub link: https://github.com/ramzanmuqarab05/AgentWeather
 
 OPTIONAL
 - Update the numbers in REPORT.md after the system has run for a few days:

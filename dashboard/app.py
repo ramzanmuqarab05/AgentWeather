@@ -287,7 +287,7 @@ with tab_drift:
         st.dataframe(det[["timestamp", "metric", "drift_type", "score", "threshold", "action_taken", "details"]],
                      width="stretch", hide_index=True)
         for kind, title in [("data", "Data drift — PSI vs calibrated threshold"), ("model", "Model drift — live RMSE / validation RMSE")]:
-            k = drift[drift["drift_type"] == kind]
+            k = drift[drift["drift_type"] == kind].sort_values("timestamp")
             if k.empty:
                 continue
             fig = px.line(k, x="timestamp", y="score", color="metric", title=title, markers=True)
