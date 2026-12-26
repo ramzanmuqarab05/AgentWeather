@@ -2,17 +2,19 @@ AgentWeather - what is done and what is left
 ============================================
 
 DONE
-- Code is on GitHub and the automated tests pass.
+- The code is on GitHub and the automated tests pass.
 - One year of Karachi data and the trained models are saved in Hopsworks.
-- The hourly pipeline, daily training and all four agents have run in the cloud.
+- The hourly pipeline, daily training and all four agents run in the cloud.
+- The dashboard is published at https://agentweather-khi.streamlit.app
 - README.md and REPORT.md are written with live results.
 
 LEFT
-1. Publish the dashboard on https://share.streamlit.io
-   (main file: dashboard/app.py, Python 3.11).
-2. Put the dashboard link at the top of README.md.
-3. After a few days, update the numbers in REPORT.md section 8. The commands are:
-     python scripts/agent_performance.py > reports/agent_performance.md
-     python scripts/eda.py
-4. Read README.md and REPORT.md, then submit the GitHub link.
-   Deadline: 11 January 2027, 11:59 PM.
+1. Check that the dashboard shows data. If it says "Could not find project",
+   the HOPSWORKS_API_KEY in the Streamlit app's Secrets is wrong.
+2. Read README.md and REPORT.md.
+3. Submit the GitHub link: https://github.com/ramzanmuqarab05/AgentWeather
+
+OPTIONAL
+- Update the numbers in REPORT.md after the system has run for a few days:
+    python scripts/agent_performance.py > reports/agent_performance.md
+    python scripts/eda.py

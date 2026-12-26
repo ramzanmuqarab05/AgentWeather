@@ -4,7 +4,7 @@ AgentWeather predicts the weather and air quality in Karachi for the next 24 hou
 It runs by itself in the cloud: it collects new data, makes forecasts, writes alerts and weather
 reports, and retrains its models when needed.
 
-**Live dashboard:** `<add your Streamlit Community Cloud URL here>`
+**Live dashboard:** https://agentweather-khi.streamlit.app
 **Project report:** [REPORT.md](REPORT.md)
 
 ## What it predicts
