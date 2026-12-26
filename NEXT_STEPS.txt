@@ -15,7 +15,7 @@ Karachi weather data (Open-Meteo):
   - Streamlit dashboard (dashboard/app.py)
   - GitHub Actions workflows (.github/workflows/)
   - EDA script + figures (reports/eda/), report (REPORT.md)
-  - 11 automated tests: run "pytest -q" (they pass offline, no keys needed)
+  - 12 automated tests: run "pytest -q" (they pass offline, no keys needed)
 
 Read README.md for the full layout and REPORT.md for results and design choices.
 

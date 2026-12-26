@@ -179,3 +179,20 @@ def test_failed_retrain_dispatch_does_not_start_cooldown(monkeypatch):
 
 def test_alert_times_are_local():
     assert A.local_time(pd.Timestamp("2026-06-01 02:00"), "Asia/Karachi").hour == 7  # UTC+5
+
+
+def test_aqicn_rejects_far_and_stale_stations(monkeypatch):
+    import agentweather.sources as S
+    now = pd.Timestamp.now(tz="UTC").floor("h")
+    monkeypatch.setattr(S, "KEYS", type("K", (), {"aqicn": "x"})())
+
+    def feed(geo, when):
+        return lambda *a, **k: {"status": "ok", "data": {"aqi": 120, "city": {"name": "s", "geo": geo},
+                                                         "time": {"iso": when.isoformat()}}}
+    near = [S.CITY.lat, S.CITY.lon + 0.05]
+    monkeypatch.setattr(S, "_get", feed(near, now))
+    assert S.aqicn_current()["aqi"].iloc[0] == 120
+    monkeypatch.setattr(S, "_get", feed([28.56, 77.19], now))                       # Delhi
+    assert S.aqicn_current().empty
+    monkeypatch.setattr(S, "_get", feed(near, now - pd.Timedelta(days=30)))         # offline station
+    assert S.aqicn_current().empty

@@ -27,8 +27,8 @@ class City:
     lat: float = float(_env("CITY_LAT", "24.8607"))
     lon: float = float(_env("CITY_LON", "67.0011"))
     timezone: str = _env("CITY_TZ", "Asia/Karachi")
-    # AQICN feed: a city slug ("karachi"), "@<station id>", or None to use geo:lat;lon
-    aqicn_station: str | None = _env("AQICN_STATION")
+    # AQICN feed: a city slug ("karachi"), "@<station id>", "A<id>" for community stations, or "geo" for the nearest one
+    aqicn_station: str | None = _env("AQICN_STATION", "A401143")  # University of Karachi
 
 
 @dataclass(frozen=True)

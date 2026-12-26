@@ -178,11 +178,23 @@ def openweather_air_history(start: datetime, end: datetime) -> pd.DataFrame:
 
 
 # ----------------------------------------------------------------------------- AQICN
+AQICN_MAX_KM = 50
+AQICN_MAX_AGE = pd.Timedelta(hours=24)
+
+
+def _km(lat1, lon1, lat2, lon2) -> float:
+    p1, p2, dl = np.radians(lat1), np.radians(lat2), np.radians(lon2 - lon1)
+    a = np.sin((p2 - p1) / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dl / 2) ** 2
+    return float(2 * 6371 * np.arcsin(np.sqrt(a)))
+
+
 def aqicn_current() -> pd.DataFrame:
-    """AQICN reports AQI sub-indices (not concentrations); we keep the overall AQI only."""
+    """AQICN reports AQI sub-indices (not concentrations); we keep the overall AQI only.
+    "Nearest station" can be in another country (Karachi -> Delhi) or offline for months, so
+    readings from stations more than 50 km away or more than 24 h old are rejected."""
     if not KEYS.aqicn:
         return _empty()
-    station = CITY.aqicn_station or f"geo:{CITY.lat};{CITY.lon}"
+    station = CITY.aqicn_station if CITY.aqicn_station != "geo" else f"geo:{CITY.lat};{CITY.lon}"
     d = _get(f"https://api.waqi.info/feed/{station}/", {"token": KEYS.aqicn})
     if not d or d.get("status") != "ok":
         return _empty()
@@ -193,6 +205,12 @@ def aqicn_current() -> pd.DataFrame:
         return _empty()
     t = data.get("time", {})
     ts = pd.Timestamp(t["iso"]).tz_convert("UTC").tz_localize(None).floor("h") if t.get("iso") else _now_hour()
+    city = data.get("city") or {}
+    geo = city.get("geo") or []
+    dist = _km(CITY.lat, CITY.lon, float(geo[0]), float(geo[1])) if len(geo) == 2 else np.inf
+    if dist > AQICN_MAX_KM or not (_now_hour() - AQICN_MAX_AGE <= ts <= _now_hour()):
+        log.warning("AQICN station %s rejected: %.0f km away, reading from %s", city.get("name"), dist, ts)
+        return _empty()
     return pd.DataFrame({"aqi": [aqi_val]}, index=pd.DatetimeIndex([ts], name="timestamp"))
 
 
