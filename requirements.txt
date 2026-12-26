@@ -11,5 +11,5 @@ langgraph>=0.2.60
 joblib>=1.4
 pyarrow>=16
 matplotlib>=3.8
-hopsworks[python]>=4.1
+hopsworks[python]==5.2.*
 pytest>=8

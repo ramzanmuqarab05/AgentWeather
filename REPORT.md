@@ -164,6 +164,7 @@ load_context → forecast_agent → alert_agent ─(daily | new alert | forced)�
 | Intel macOS has no recent PyTorch/numba wheels | documented local pins; CI and production run on Linux |
 | Groq shut down `llama-3.3-70b-versatile` and `llama-3.1-8b-instant` on 16 Aug 2026, so every LLM call would have failed | switched to `openai/gpt-oss-120b` with `openai/gpt-oss-20b` as fallback, low reasoning effort and a larger token limit |
 | A failed retrain dispatch still started the 12 h cooldown, and a network error there would have ended the run before its logs were saved | failures are caught and logged as `retrain_dispatch_failed_*`, and the cooldown starts only after a successful request (tested) |
+| `hopsworks` 5.3 was newer than the 5.2 server, and its Delta writer (`hops-deltalake`) has no Windows build | client pinned to `5.2.*`; feature-store writes run on Linux (GitHub Actions), Windows development uses the local store |
 | The Hopsworks client connected to the default host, but the project lives on the `eu-west` instance | configurable `HOPSWORKS_HOST` in the code and workflows |
 
 ## 8. Agent performance

@@ -6,4 +6,4 @@ numpy>=1.26,<3
 pyarrow>=16
 requests>=2.32
 python-dotenv>=1.0
-hopsworks[python]>=4.1
+hopsworks[python]==5.2.*
