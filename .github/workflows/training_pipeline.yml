@@ -1,0 +1,49 @@
+name: Training pipeline
+
+on:
+  schedule:
+    - cron: "30 1 * * *"  # daily
+  workflow_dispatch:      # also dispatched by the Drift Agent with reason=drift
+    inputs:
+      reason:
+        description: "Why this run was started"
+        default: manual
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+      HOPSWORKS_HOST: ${{ vars.HOPSWORKS_HOST || 'eu-west.cloud.hopsworks.ai' }}
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      AQICN_TOKEN: ${{ secrets.AQICN_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      TEAM_WEBHOOK_URL: ${{ secrets.TEAM_WEBHOOK_URL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CITY_NAME: ${{ vars.CITY_NAME || 'Karachi' }}
+      CITY_LAT: ${{ vars.CITY_LAT || '24.8607' }}
+      CITY_LON: ${{ vars.CITY_LON || '67.0011' }}
+      CITY_TZ: ${{ vars.CITY_TZ || 'Asia/Karachi' }}
+      AQICN_STATION: ${{ vars.AQICN_STATION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Train, compare, register champion
+        run: python -m agentweather.training_pipeline --reason "${{ github.event.inputs.reason || 'schedule' }}"

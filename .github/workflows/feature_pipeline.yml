@@ -1,0 +1,48 @@
+name: Hourly feature pipeline + agents
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # every hour (minute 7 avoids the top-of-hour queue)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write          # lets the Drift Agent dispatch the training workflow
+
+concurrency:
+  group: hourly-pipeline
+  cancel-in-progress: false
+
+jobs:
+  hourly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+      HOPSWORKS_HOST: ${{ vars.HOPSWORKS_HOST || 'eu-west.cloud.hopsworks.ai' }}
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      AQICN_TOKEN: ${{ secrets.AQICN_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      TEAM_WEBHOOK_URL: ${{ secrets.TEAM_WEBHOOK_URL }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CITY_NAME: ${{ vars.CITY_NAME || 'Karachi' }}
+      CITY_LAT: ${{ vars.CITY_LAT || '24.8607' }}
+      CITY_LON: ${{ vars.CITY_LON || '67.0011' }}
+      CITY_TZ: ${{ vars.CITY_TZ || 'Asia/Karachi' }}
+      AQICN_STATION: ${{ vars.AQICN_STATION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Feature pipeline (ingest, fuse, impute, features -> Hopsworks)
+        run: python -m agentweather.feature_pipeline --mode hourly
+      - name: Agent graph (forecast, alerts, report, drift)
+        if: ${{ !cancelled() }}   # still forecast from stored features if ingestion failed
+        run: python -m agentweather.run_agents

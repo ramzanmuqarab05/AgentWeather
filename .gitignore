@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/
+.pytest_cache/
+.streamlit/secrets.toml
+*.egg-info/
+.ruff_cache/
+.claude/
