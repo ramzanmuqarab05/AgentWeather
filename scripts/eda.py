@@ -30,7 +30,7 @@ def main():
     df["local"] = pd.to_datetime(df["timestamp"]).dt.tz_localize("UTC").dt.tz_convert(CITY.timezone)
     df["wind_direction"] = (np.degrees(np.arctan2(df["wind_dir_sin"], df["wind_dir_cos"])) + 360) % 360
     df = df.set_index("local")
-    lines = [f"# EDA — {CITY.name}", "",
+    lines = [f"# Data summary: {CITY.name}", "",
              f"{len(df):,} hourly rows, {df.index.min():%Y-%m-%d} to {df.index.max():%Y-%m-%d} ({CITY.timezone}).", "",
              "| metric | mean | std | min | p50 | p95 | max | imputed | lag-24 autocorr | peak hour (local) |",
              "|---|---|---|---|---|---|---|---|---|---|"]
@@ -46,7 +46,7 @@ def main():
         fig.tight_layout()
         fig.savefig(OUT / f"{m}.png", dpi=90)
         plt.close(fig)
-        imp = f"{df[f'imp_{m}'].mean():.1%}" if f"imp_{m}" in df else "—"
+        imp = f"{df[f'imp_{m}'].mean():.1%}" if f"imp_{m}" in df else "n/a"
         q = s.quantile([0.5, 0.95])
         lines.append(f"| {m} | {s.mean():.2f} | {s.std():.2f} | {s.min():.2f} | {q[0.5]:.2f} | {q[0.95]:.2f} | "
                      f"{s.max():.2f} | {imp} | {s.autocorr(24):.2f} | {s.groupby(s.index.hour).mean().idxmax()} |")

@@ -52,7 +52,7 @@ def _wind_components(deg):
     return np.sin(rad), np.cos(rad)
 
 
-# ----------------------------------------------------------------------------- Open-Meteo
+# Open-Meteo
 OM_WEATHER_VARS = "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover"
 OM_AIR_VARS = "pm2_5,pm10,uv_index"
 
@@ -120,7 +120,7 @@ def open_meteo_air_recent(past_days: int = 7) -> pd.DataFrame:
     return df[df.index <= _now_hour()]
 
 
-# ----------------------------------------------------------------------------- OpenWeather
+# OpenWeather
 def openweather_current() -> pd.DataFrame:
     if not KEYS.openweather:
         return _empty()
@@ -182,7 +182,7 @@ def openweather_air_history(start: datetime, end: datetime, max_failures: int = 
     return pd.concat(frames).groupby(level=0).mean() if frames else _empty()
 
 
-# ----------------------------------------------------------------------------- AQICN
+# AQICN
 AQICN_MAX_KM = 50
 AQICN_MAX_AGE = pd.Timedelta(hours=24)
 

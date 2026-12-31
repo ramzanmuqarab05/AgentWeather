@@ -72,7 +72,7 @@ def main():
         det = drift[drift["detected"] == 1]
         out += [f"- Checks run: {len(drift)}, drift events: {len(det)} "
                 f"(data: {int((det['drift_type'] == 'data').sum())}, model: {int((det['drift_type'] == 'model').sum())})",
-                f"- Retrain requests: {int(det['action_taken'].str.contains('retrain_dispatched|retrain_requested').sum())}", "",
+                f"- Retraining runs started: {det.loc[det['action_taken'].str.contains('retrain_dispatched|retrain_requested'), 'run_id'].nunique()}", "",
                 md(drift.groupby(["drift_type", "metric"]).agg(checks=("score", "size"), mean_score=("score", "mean"),
                                                               max_score=("score", "max"), threshold=("threshold", "last"),
                                                               events=("detected", "sum")).reset_index().round(3)), ""]

@@ -124,7 +124,7 @@ def template_messages(alert: dict, city: str) -> dict:
             "outdoor_workers": f"{head} {work}"}
 
 
-# ----------------------------------------------------------------------------- evaluation
+# Alert evaluation
 def evaluate_alert_quality(alerts: pd.DataFrame, features: pd.DataFrame) -> dict:
     """Precision: share of issued alerts whose hazard was actually observed in the alert window.
     Recall: share of observed hazard days (metric, level, day) that were preceded by an alert."""

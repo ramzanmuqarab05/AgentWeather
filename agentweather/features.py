@@ -35,7 +35,7 @@ FLAG_COLS = ["aqi", "temperature", "humidity", "precipitation", "uv_index", "win
 DERIVED_BASE = ["aqi", "pm2_5", "temperature", "humidity", "precipitation", "uv_index", "wind_speed", "pressure"]
 
 
-# ----------------------------------------------------------------------------- fusion
+# Fusion
 def raw_long(sources: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Stack per-source frames into one table (timestamp, source, values...) for the raw FG."""
     frames = []
@@ -87,7 +87,7 @@ def fuse(raw: pd.DataFrame) -> pd.DataFrame:
     return obs[OBS_COLS]
 
 
-# ----------------------------------------------------------------------------- imputation
+# Imputation
 def impute(obs: pd.DataFrame, max_interp_gap: int = 3) -> pd.DataFrame:
     if obs.empty:
         return obs
@@ -128,7 +128,7 @@ def impute(obs: pd.DataFrame, max_interp_gap: int = 3) -> pd.DataFrame:
     return df
 
 
-# ----------------------------------------------------------------------------- features
+# Features
 def build_features(obs: pd.DataFrame) -> pd.DataFrame:
     """Imputed hourly observations -> feature table (timestamp index), targets included."""
     df = obs.copy().sort_index()

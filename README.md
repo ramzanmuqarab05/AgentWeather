@@ -1,11 +1,14 @@
-# AgentWeather 🌤️
+# AgentWeather
 
 AgentWeather predicts the weather and air quality in Karachi for the next 24 hours.
 It runs by itself in the cloud: it collects new data, makes forecasts, writes alerts and weather
 reports, and retrains its models when needed.
 
-**Live dashboard:** https://agentweather-khi.streamlit.app
-**Project report:** [REPORT.md](REPORT.md)
+Dashboard: https://agentweather-khi.streamlit.app
+Report: [REPORT.md](REPORT.md)
+
+Made by Muhammad Ramzan for the 10Pearls Shine data science internship.
+[LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan) | [GitHub](https://github.com/ramzanmuqarab05)
 
 ## What it predicts
 
@@ -28,18 +31,18 @@ Weather APIs  ──►  Feature pipeline  ──►  Hopsworks (data + models) 
                                         Streamlit dashboard
 ```
 
-1. **Collect data.** GitHub Actions gets new data from Open-Meteo, OpenWeather and AQICN. The job is
+1. Collect data. GitHub Actions gets new data from Open-Meteo, OpenWeather and AQICN. The job is
    scheduled twice an hour, because GitHub sometimes delays or skips scheduled jobs.
-2. **Prepare it.** The pipeline joins the sources, fills missing values and creates features.
-3. **Store it.** Data, models, forecasts and logs are saved in Hopsworks.
-4. **Train.** Every day, five types of model are trained and compared. A new model is used only if it
+2. Prepare it. The pipeline joins the sources, fills missing values and creates features.
+3. Store it. Data, models, forecasts and logs are saved in Hopsworks.
+4. Train. Every day, five types of model are trained and compared. A new model is used only if it
    beats the current one.
-5. **Run the agents.** Four LangGraph agents work one after another:
-   - **Forecast Agent** predicts the next 24 hours.
-   - **Alert Agent** checks for dangerous conditions and writes a warning.
-   - **Weather Report Agent** writes a short news-style report.
-   - **Drift Agent** checks whether the data or the model errors have changed, and asks for retraining.
-6. **Show the results.** The dashboard reads everything from Hopsworks.
+5. Run the agents. Four LangGraph agents work one after another:
+   - Forecast Agent predicts the next 24 hours.
+   - Alert Agent checks for dangerous conditions and writes a warning.
+   - Weather Report Agent writes a short news-style report.
+   - Drift Agent checks whether the data or the model errors have changed, and asks for retraining.
+6. Show the results. The dashboard reads everything from Hopsworks.
 
 ## Tools used
 
@@ -86,7 +89,7 @@ Open-Meteo does not need a key.
 
 ### 2. Add them to GitHub
 
-In the repository, open **Settings → Secrets and variables → Actions** and add these secrets:
+In the repository, open Settings → Secrets and variables → Actions and add these secrets:
 
 `HOPSWORKS_API_KEY`, `HOPSWORKS_PROJECT`, `OPENWEATHER_API_KEY`, `AQICN_TOKEN`, `GROQ_API_KEY`
 
@@ -96,7 +99,7 @@ project is not on `eu-west.cloud.hopsworks.ai`, add the variable `HOPSWORKS_HOST
 
 ### 3. Load the past data
 
-Open **Actions → Historical backfill → Run workflow**. This loads one year of data, trains the first
+Open Actions → Historical backfill → Run workflow. This loads one year of data, trains the first
 models and runs the agents. After that, the scheduled jobs run on their own.
 
 ### 4. Publish the dashboard

@@ -56,7 +56,7 @@ def _now() -> pd.Timestamp:
     return pd.Timestamp.now(tz="UTC").tz_localize(None)
 
 
-# ----------------------------------------------------------------------------- nodes
+# Agent nodes
 def load_context(state: WeatherState) -> dict:
     store = get_store()
     run_time = state.get("run_time") or _now()

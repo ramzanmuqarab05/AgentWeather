@@ -52,14 +52,14 @@ KEYS = Keys()
 STORE_BACKEND = _env("STORE_BACKEND", "hopsworks" if KEYS.hopsworks else "local")
 LOCAL_STORE_DIR = Path(_env("LOCAL_STORE_DIR", str(ROOT / "data" / "local_store")))
 
-# ---- LLM -------------------------------------------------------------------------------------
+# LLM
 LLM_BASE_URL = _env("LLM_BASE_URL", "https://api.groq.com/openai/v1")
 # Ordered fallback chain of models; after the last one fails we use deterministic templates.
 LLM_MODELS = [m.strip() for m in _env("LLM_MODELS", "openai/gpt-oss-120b,openai/gpt-oss-20b").split(",") if m.strip()]
 LLM_TIMEOUT_S = float(_env("LLM_TIMEOUT_S", "30"))
 LLM_RETRIES = int(_env("LLM_RETRIES", "2"))
 
-# ---- Forecasting problem ---------------------------------------------------------------------
+# Forecasting problem
 HORIZON = 24  # hours ahead; targets are observations shifted 24h into the future
 
 # Observation columns (one fused value per hourly timestamp)
@@ -92,14 +92,14 @@ TARGET_BOUNDS = {
     "wind_dir_sin": (-1, 1), "wind_dir_cos": (-1, 1),
 }
 
-# ---- Training --------------------------------------------------------------------------------
+# Training
 VAL_FRACTION = float(_env("VAL_FRACTION", "0.2"))
 LSTM_SEQ_LEN = 24
 LSTM_EPOCHS = int(_env("LSTM_EPOCHS", "25"))
 SARIMAX_TRAIN_DAYS = int(_env("SARIMAX_TRAIN_DAYS", "45"))
 MODEL_NAME = "agentweather_forecaster"
 
-# ---- Drift ------------------------------------------------------------------------------------
+# Drift
 DATA_DRIFT_PSI_THRESHOLD = float(_env("DATA_DRIFT_PSI_THRESHOLD", "0.25"))
 MODEL_DRIFT_RATIO_THRESHOLD = float(_env("MODEL_DRIFT_RATIO_THRESHOLD", "1.5"))
 DRIFT_WINDOW_HOURS = int(_env("DRIFT_WINDOW_HOURS", "168"))
@@ -107,7 +107,7 @@ MODEL_DRIFT_WINDOW_HOURS = int(_env("MODEL_DRIFT_WINDOW_HOURS", "72"))
 RETRAIN_COOLDOWN_HOURS = int(_env("RETRAIN_COOLDOWN_HOURS", "12"))
 TRAIN_WORKFLOW_FILE = _env("TRAIN_WORKFLOW_FILE", "training_pipeline.yml")
 
-# ---- Feature store group names ---------------------------------------------------------------
+# Feature store group names
 FG = {
     "raw": "weather_raw_observations",
     "features": "weather_features",

@@ -76,7 +76,7 @@ class SklearnForecaster(Forecaster):
         return self.model.predict(frame[self.feature_cols].to_numpy(dtype=float)[rows])
 
 
-# ----------------------------------------------------------------------------- LSTM
+# LSTM
 def _torch():
     import torch
     torch.set_num_threads(max(1, torch.get_num_threads()))
@@ -175,7 +175,7 @@ class LSTMForecaster(Forecaster):
         return frame[f"target_{self.target}"].to_numpy(dtype=float) - frame[self.target].to_numpy(dtype=float)
 
 
-# ----------------------------------------------------------------------------- SARIMAX
+# SARIMAX
 def fourier(ts: pd.DatetimeIndex, k: int = 3) -> np.ndarray:
     """Deterministic exogenous regressors (known in advance): constant + daily harmonics."""
     h = ts.hour.to_numpy() + ts.minute.to_numpy() / 60

@@ -1,8 +1,10 @@
 # AgentWeather: Project Report
 
-**City:** Karachi, Pakistan
-**Forecast:** the next 24 hours, hour by hour
-**Results date:** 26 December 2026
+Muhammad Ramzan, 10Pearls Shine data science internship
+
+[LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan) | [GitHub](https://github.com/ramzanmuqarab05)
+
+City: Karachi, Pakistan. Results up to 31 December 2026.
 
 ## 1. Introduction
 
@@ -13,8 +15,8 @@ The system predicts AQI, temperature, rain, humidity, UV index and wind. It runs
 a server of its own. Scheduled jobs collect the data and train the models, and four AI agents turn the
 forecasts into alerts and reports. A dashboard shows the results.
 
-The results in this report come from the live system on its first day. It had one year of data in
-Hopsworks, three training runs and three completed agent runs. The dashboard is at
+The results come from the live system between 26 and 31 December 2026: one year of past data,
+15 training runs and 21 agent runs. The dashboard is at
 [agentweather-khi.streamlit.app](https://agentweather-khi.streamlit.app). More detail is in
 [agent_performance.md](reports/agent_performance.md) and the [data summary](reports/eda/summary.md).
 
@@ -28,18 +30,18 @@ Hopsworks, three training runs and three completed agent runs. The dashboard is 
 | OpenWeather | Current weather as a backup, and pollution data |
 | AQICN | AQI from the University of Karachi station, used only when the other pollution data is missing |
 
-The past data covers 26 December 2025 to 26 December 2026, which is 8,768 hourly rows.
+The past data covers 26 December 2025 to 31 December 2026, which is 8,896 hourly rows.
 
 ### Joining the sources
 
 Each hour becomes one row.
 
-- **Weather:** Open-Meteo is used first and OpenWeather fills the gaps. Open-Meteo gives free past
+- Weather: Open-Meteo is used first and OpenWeather fills the gaps. Open-Meteo gives free past
   data, so the models are trained and used on data from the same source.
-- **Pollution:** PM2.5 and PM10 are averaged across the sources. AQI is then calculated with the US EPA
+- Pollution: PM2.5 and PM10 are averaged across the sources. AQI is then calculated with the US EPA
   formula, because each source has its own way of reporting AQI.
-- **Chance of rain:** an hour counts as rainy if it has at least 0.1 mm of rain.
-- **Wind direction:** this is stored as sine and cosine. Otherwise 359° and 0° would look far apart,
+- Chance of rain: an hour counts as rainy if it has at least 0.1 mm of rain.
+- Wind direction: this is stored as sine and cosine. Otherwise 359° and 0° would look far apart,
   although they are almost the same direction.
 
 ### Filling missing values
@@ -56,12 +58,12 @@ the last 7 days again, so real data can replace filled values later.
 
 ![AQI over the year](reports/eda/aqi.png)
 
-- **AQI** averages 87 and usually peaks around 9 am. The highest value was 390.
-- **AQI and weather:** AQI tends to be higher when air pressure is high (correlation +0.41) and lower
-  when the wind is stronger (−0.38). A likely reason is that still air keeps pollution near the ground.
-- **Temperature and UV** follow a very regular daily pattern. The value at the same hour on the day
+- AQI averages 87 and usually peaks around 9 am. The highest value was 390.
+- AQI and weather: AQI tends to be higher when air pressure is high (correlation +0.40) and lower
+  when the wind is stronger (−0.37). A likely reason is that still air keeps pollution near the ground.
+- Temperature and UV follow a very regular daily pattern. The value at the same hour on the day
   before is already a very good guess.
-- **Rain** is rare. Only 6.4% of the hours had rain, which makes it hard to predict.
+- Rain is rare. Only 6.3% of the hours had rain, which makes it hard to predict.
 
 ![How the metrics relate to each other](reports/eda/correlation.png)
 
@@ -69,10 +71,10 @@ the last 7 days again, so real data can replace filled values later.
 
 The models use 73 features:
 
-- **Time:** hour, day, month, weekend and season.
-- **Recent changes:** how much a value changed in the last 1 and 3 hours.
-- **Averages:** the mean of the last 6 and 24 hours, and how much the values varied.
-- **Yesterday:** the value 24 hours earlier.
+- Time: hour, day, month, weekend and season.
+- Recent changes: how much a value changed in the last 1 and 3 hours.
+- Averages: the mean of the last 6 and 24 hours, and how much the values varied.
+- Yesterday: the value 24 hours earlier.
 
 The target is the value 24 hours later. The same code creates the features for training and for live
 forecasts, so both are calculated in the same way.
@@ -94,45 +96,44 @@ them stops information from the test period leaking into training.
 
 ### Results
 
-The table shows the average error (RMSE) from the latest training run. **Lower is better**, and the best
+The table shows the average error (RMSE) from the latest training run. Lower is better, and the best
 score in each row is in bold.
 
 | Metric | Naive | Ridge | Random Forest | LSTM | SARIMAX | Model in use |
 |---|---|---|---|---|---|---|
-| AQI | 27.09 | 26.79 | 26.45 | **25.07** | 29.23 | LSTM |
-| Temperature (°C) | 1.356 | 1.392 | 1.365 | **1.354** | 2.353 | LSTM |
-| Rain (mm) | 0.054 | **0.041** | 0.051 | 0.051 | 0.044 | Ridge |
-| Chance of rain | 0.131 | **0.102** | 0.107 | 0.110 | 0.169 | Ridge |
-| Humidity (%) | 17.11 | 17.32 | 16.46 | **16.14** | 21.21 | LSTM |
-| UV index | **0.173** | 0.226 | 0.206 | 0.205 | 0.586 | Naive |
-| Wind speed (m/s) | 0.833 | **0.763** | 0.857 | 0.845 | 1.029 | Ridge |
-| Wind direction (°) | 53.21 | **52.94** | 57.67 | 56.98 | 86.93 | Ridge |
+| AQI | 26.87 | 26.89 | 26.96 | **24.49** | 27.23 | LSTM |
+| Temperature (°C) | **1.393** | 1.458 | 1.428 | 1.402 | 2.697 | Naive |
+| Rain (mm) | 0.054 | **0.040** | 0.051 | 0.048 | **0.040** | SARIMAX |
+| Chance of rain | 0.130 | **0.102** | 0.106 | 0.111 | 0.130 | Ridge |
+| Humidity (%) | **16.78** | 17.33 | 16.87 | 19.74 | 21.88 | LSTM |
+| UV index | **0.170** | 0.220 | 0.195 | 0.229 | 0.610 | Naive |
+| Wind speed (m/s) | 0.887 | **0.799** | 0.819 | 0.842 | 0.983 | Ridge |
+| Wind direction (°) | 52.17 | **51.51** | 57.78 | 53.02 | 89.67 | Ridge |
+
+The model in use can come from an earlier training run. It stays until a new model beats it on the same
+test data, which is why humidity still uses an older LSTM.
 
 What I learned:
 
 - No single model is best for everything, so each metric uses its own model.
-- The best model reduced the error compared with the naive baseline by 24% for rain amount, 22% for
-  chance of rain, 8% for wind speed, 7% for AQI and 6% for humidity.
-- **For UV, the simple naive model was the best, and for temperature it was almost as good as the LSTM.**
-  These values change very little from one day to the next, so the bigger models did not help much.
-- Rain is still difficult. The error is smaller than the baseline, but the R² score is below zero, so
-  the exact hour of rain cannot be trusted.
-- SARIMAX was the weakest model for most metrics.
+- Compared with the naive baseline, the best model lowered the test error by about 26% for rain amount,
+  22% for chance of rain, 10% for wind speed and 9% for AQI.
+- For temperature and UV the naive model won. These values change little from one day to the next.
+- Rain is still difficult. The R² score is below zero, so the exact hour of rain cannot be trusted.
 
 ### Choosing which model to use
 
 After each training run, the new models are tested against the current ones on the same data. A new model
-replaces the current one only if its error is lower. This happened on the first day: the second and third
-training runs each improved four of the nine predicted values, so versions 2 and 3 were saved. The other
-five kept their old models.
+replaces the current one only if its error is lower. In the first week 15 training runs produced 14 saved
+versions. The last run found nothing better, so it kept version 14.
 
 ### Explaining the models
 
 I used SHAP on the Random Forest models to see which features matter most.
 
-- **AQI:** the season, the current AQI and the current PM2.5.
-- **Temperature:** the current temperature and the temperature 24 hours earlier.
-- **Rain:** how much temperature and humidity varied during the day, and wind speed.
+- AQI: the season, the current AQI and the current PM2.5.
+- Temperature: the current temperature and the temperature 24 hours earlier.
+- Rain: changes in air pressure, how much the temperature varied during the day, and the wind.
 
 The dashboard shows SHAP charts for every metric.
 
@@ -147,10 +148,10 @@ The agents are built with LangGraph and run one after another.
 | Weather Report Agent | Writes a short news-style report once a day, or when there is a new alert |
 | Drift Agent | Checks whether the data or the model errors have changed, and can start retraining |
 
-**The AI does not decide whether there is danger.** The fixed rules decide that, and the AI only writes
+The AI does not decide whether there is danger. The fixed rules decide that, and the AI only writes
 the message. This way, an AI mistake cannot create or hide an alert.
 
-**If the AI fails,** the system tries again, then uses a second AI model, and finally uses a ready-made
+If the AI fails, the system tries again, then uses a second AI model, and finally uses a ready-made
 text. Every call and every failure is saved.
 
 ## 7. Checking for drift
@@ -158,30 +159,40 @@ text. Every call and every failure is saved.
 Drift means that the live data no longer looks like the training data, or that the model is making bigger
 mistakes than before.
 
-- **Data drift:** the last 7 days are compared with the same time of year in the training data, using a
+- Data drift: the last 7 days are compared with the same time of year in the training data, using a
   score called PSI.
-- **Model drift:** the live error is compared with the error measured during training. If it is more than
+- Model drift: the live error is compared with the error measured during training. If it is more than
   1.5 times larger, it counts as drift.
 
 When drift is found, the agent saves it, sends a message if a webhook is set up, and starts a new training
 run. It waits at least 12 hours before asking for another one.
 
-## 8. How the agents performed
+## 8. First week of live results
 
-These are first-day results, so the numbers are still small.
+| Agent | Result, 26 to 31 December |
+|---|---|
+| Forecast Agent | 21 runs, no errors |
+| Alert Agent | 8 alerts. 5 of the 7 finished ones were correct (71%), and 6 of 8 hazard days had an alert (75%) |
+| Weather Report Agent | 9 reports, all written by the AI |
+| Drift Agent | 339 checks, 46 showed drift, 8 retrainings started |
+| AI calls | 15 in the log, all successful, about 0.6 seconds each |
 
-- **Forecast Agent:** 3 completed runs with 240 forecasts each and no errors.
-- **Alert Agent:** 2 alerts, one for AQI that is unhealthy for sensitive groups and one for very dry air.
-  Precision could not be measured yet, because the alert periods had not ended. Recall was 0 out of 1.
-  One day is too little to judge it.
-- **Weather Report Agent:** 3 reports, all written by the AI.
-- **Drift Agent:** 33 checks and 1 drift event. The live temperature error was 2.79 °C, about twice the
-  1.35 °C measured in training. The agent started a retraining by itself, and this gave a new temperature
-  model in version 3. The check used only 13 hours of data, so it may partly be chance.
-- **AI calls:** 3 calls in the log, all successful, with a typical time of 0.6 seconds. The first agent run
-  also used the AI, but it stopped before its log was saved (see section 9).
+### Live forecasts compared with yesterday's value
 
-The dashboard updates these results as the system keeps running.
+I compared the first forecast made for each hour with what really happened, over 134 hours.
+
+| Metric | Forecast error (RMSE) | Error if we repeat yesterday |
+|---|---|---|
+| AQI | 20.2 | 18.6 |
+| Temperature (°C) | 1.92 | 1.85 |
+| Humidity (%) | 11.0 | 6.4 |
+| UV index | 0.135 | 0.133 |
+| Wind speed (m/s) | 1.28 | 1.42 |
+
+Only wind speed beat the simple method this week. Humidity was clearly worse. The week was much drier than
+the same season in the training data (26% average humidity against 54%), and the Drift Agent reported
+this. There was almost no rain, so rain could not be judged. The test results in section 5 cover a
+longer period, but this week shows that the models still struggle with unusual weather.
 
 ## 9. Problems I faced and how they were solved
 
@@ -193,7 +204,7 @@ The dashboard updates these results as the system keeps running.
 | OpenWeather did not return older pollution data, and waiting for it took about 40 minutes | The system now stops asking after two failures. Open-Meteo covers the full year |
 | AQICN returned a station in Delhi instead of Karachi | The project uses the University of Karachi station and rejects stations that are far away or out of date |
 | Hopsworks could not save data from Windows | The jobs run on Linux through GitHub Actions |
-| GitHub ran only one scheduled hourly job in about 11 hours | The job is now scheduled twice an hour. GitHub still does not promise exact times |
+| GitHub skips most scheduled jobs | The job is scheduled twice an hour, but it still ran only 2 to 5 times a day. This is not solved yet |
 | The first AI models I chose were shut down by Groq | The project now uses `gpt-oss-120b`, with `gpt-oss-20b` as backup |
 | Future hours from Open-Meteo appeared in the "observed" data | All data after the current hour is removed |
 | Normal winter weather looked like drift | The data is now compared with the same season, not the whole year |
@@ -203,16 +214,18 @@ The dashboard updates these results as the system keeps running.
 
 - The system has one year of data. More years would help it learn the seasons better.
 - The pollution data comes mostly from weather models, not from a sensor on the street.
-- Scheduled jobs on GitHub can be late, so an update may sometimes be missed.
+- The updates should be hourly, but the usual gap was 7 hours and the longest 12.5 hours. An outside
+  scheduler that starts the GitHub job every hour would fix this.
+- The humidity model needs work, because repeating yesterday's value was better in the first week.
 - Rain needs better data, such as radar or satellite images.
-- Alert quality should be measured again after a few weeks.
+- Alert quality is based on only 7 finished alerts, so it should be measured again after a few weeks.
 
 ## 11. Conclusion
 
 AgentWeather collects data, trains and compares models, makes 24-hour forecasts and explains them with AI
-agents, all automatically. It also found a problem with its own temperature forecasts and retrained itself.
-The biggest lesson was that a more complex model is not always better: for UV, the simplest method was
-the best.
+agents, all automatically. The alerts worked well in the first week and the system noticed when the weather
+became unusual. The main lesson was that a more complex model is not always better: for temperature and
+UV, repeating yesterday's value was as good as anything else.
 
 ## 12. Testing
 
