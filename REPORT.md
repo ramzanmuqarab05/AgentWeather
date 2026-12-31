@@ -2,7 +2,7 @@
 
 Muhammad Ramzan, 10Pearls Shine data science internship
 
-[LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan) | [GitHub](https://github.com/ramzanmuqarab05)
+[ramzanmuqarab05@gmail.com](mailto:ramzanmuqarab05@gmail.com) | [LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan) | [GitHub](https://github.com/ramzanmuqarab05)
 
 City: Karachi, Pakistan. Results up to 31 December 2026.
 

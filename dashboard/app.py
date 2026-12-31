@@ -316,4 +316,4 @@ with tab_drift:
 
 st.divider()
 st.caption("Built by Muhammad Ramzan for the 10Pearls Shine internship. "
-           "[GitHub](https://github.com/ramzanmuqarab05/AgentWeather) | [LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan)")
+           "[GitHub](https://github.com/ramzanmuqarab05/AgentWeather) | [Email](mailto:ramzanmuqarab05@gmail.com) | [LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan)")

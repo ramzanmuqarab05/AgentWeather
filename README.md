@@ -8,7 +8,7 @@ Dashboard: https://agentweather-khi.streamlit.app
 Report: [REPORT.md](REPORT.md)
 
 Made by Muhammad Ramzan for the 10Pearls Shine data science internship.
-[LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan) | [GitHub](https://github.com/ramzanmuqarab05)
+[ramzanmuqarab05@gmail.com](mailto:ramzanmuqarab05@gmail.com) | [LinkedIn](https://www.linkedin.com/in/muhammad-ramzan-b16860369) | [Instagram](https://www.instagram.com/btw.mrkhan) | [GitHub](https://github.com/ramzanmuqarab05)
 
 ## What it predicts
 
