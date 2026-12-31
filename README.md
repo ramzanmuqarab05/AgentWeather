@@ -31,8 +31,8 @@ Weather APIs  ──►  Feature pipeline  ──►  Hopsworks (data + models) 
                                         Streamlit dashboard
 ```
 
-1. Collect data. GitHub Actions gets new data from Open-Meteo, OpenWeather and AQICN. The job is
-   scheduled twice an hour, because GitHub sometimes delays or skips scheduled jobs.
+1. Collect data. GitHub Actions gets new data from Open-Meteo, OpenWeather and AQICN. A small
+   timer job starts this about once an hour, because GitHub often skips normal scheduled jobs.
 2. Prepare it. The pipeline joins the sources, fills missing values and creates features.
 3. Store it. Data, models, forecasts and logs are saved in Hopsworks.
 4. Train. Every day, five types of model are trained and compared. A new model is used only if it

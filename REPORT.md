@@ -204,7 +204,7 @@ longer period, but this week shows that the models still struggle with unusual w
 | OpenWeather did not return older pollution data, and waiting for it took about 40 minutes | The system now stops asking after two failures. Open-Meteo covers the full year |
 | AQICN returned a station in Delhi instead of Karachi | The project uses the University of Karachi station and rejects stations that are far away or out of date |
 | Hopsworks could not save data from Windows | The jobs run on Linux through GitHub Actions |
-| GitHub skips most scheduled jobs | The job is scheduled twice an hour, but it still ran only 2 to 5 times a day. This is not solved yet |
+| GitHub skips most scheduled jobs | In the first week the hourly job ran only 2 to 5 times a day. On 31 December I added a timer job that waits 58 minutes, starts the update and then starts itself again |
 | The first AI models I chose were shut down by Groq | The project now uses `gpt-oss-120b`, with `gpt-oss-20b` as backup |
 | Future hours from Open-Meteo appeared in the "observed" data | All data after the current hour is removed |
 | Normal winter weather looked like drift | The data is now compared with the same season, not the whole year |
@@ -214,8 +214,9 @@ longer period, but this week shows that the models still struggle with unusual w
 
 - The system has one year of data. More years would help it learn the seasons better.
 - The pollution data comes mostly from weather models, not from a sensor on the street.
-- The updates should be hourly, but the usual gap was 7 hours and the longest 12.5 hours. An outside
-  scheduler that starts the GitHub job every hour would fix this.
+- In the first week the usual gap between updates was 7 hours and the longest was 12.5 hours. The new timer
+  job fixed this in its first test, where two updates started 58 minutes apart. It is still new, so it
+  should be watched for longer.
 - The humidity model needs work, because repeating yesterday's value was better in the first week.
 - Rain needs better data, such as radar or satellite images.
 - Alert quality is based on only 7 finished alerts, so it should be measured again after a few weeks.
