@@ -148,6 +148,18 @@ class HopsworksStore:
         self.fs = self.project.get_feature_store()
         self.mr = self.project.get_model_registry()
         self._fgs: dict = {}
+        self._allow_slow_reads()
+
+    @staticmethod
+    def _allow_slow_reads(seconds: int = 60):
+        """Hopsworks plans each read with a 5-second limit, which is too short when the
+        service is busy. There is no public setting for it, so a changed client only logs a warning."""
+        try:
+            from hsfs.core import arrow_flight_client
+
+            arrow_flight_client._get_instance().health_check_timeout = seconds
+        except Exception as exc:
+            log.warning("could not raise the Hopsworks read limit: %s", exc)
 
     def _fg(self, name: str, primary_key=None, event_time=None, description="", create=True):
         if name in self._fgs:
